@@ -20,14 +20,7 @@ export default function DocViewer({
   activeDocId,
   onSelectDoc
 }) {
-  const [copiedMarkdown, setCopiedMarkdown] = useState(false)
   const [expandedFiles, setExpandedFiles] = useState({})
-
-  const handleCopyMarkdown = (contentToCopy) => {
-    navigator.clipboard.writeText(contentToCopy)
-    setCopiedMarkdown(true)
-    setTimeout(() => setCopiedMarkdown(false), 2000)
-  }
 
   const toggleFinalFile = (key) => {
     setExpandedFiles(prev => ({ ...prev, [key]: !prev[key] }))
@@ -58,17 +51,6 @@ export default function DocViewer({
     const secFiles = modul.files && modul.files.length > 0 ? secCounter++ : null
     const secResult = modul.result ? secCounter++ : null
 
-    const modulMarkdown = `# Modul ${modul.id}: ${modul.title}
-${modul.subtitle || ''}
-
-## ${secFokus}. Fokus & File yang Dikerjakan
-${modul.description || ''}
-${modul.touchedFiles ? '\n' + modul.touchedFiles.map(t => `- [${t.action}] \`${t.path}\`: ${t.note}`).join('\n') : ''}
-${modul.commands ? `\n\`\`\`bash\n${modul.commands}\n\`\`\`\n` : ''}
-${secSteps ? `## ${secSteps}. Langkah Pengerjaan\n` + modul.concepts.map(c => `### ${c.title}${c.file ? `\nLokasi: \`${c.file}\`${c.location ? ` (${c.location})` : ''}` : ''}\n${c.text || ''}${c.code ? `\n\`\`\`${c.language || 'dart'}\n${c.code}\n\`\`\`` : ''}`).join('\n\n') : ''}
-${secFiles ? `\n## ${secFiles}. Kode Utuh File\n` + modul.files.map(f => `### ${f.file}\n\`\`\`${f.language || 'dart'}\n${f.code}\n\`\`\``).join('\n\n') : ''}
-${secResult ? `\n## ${secResult}. Hasil Akhir Modul\n${modul.result.checks ? modul.result.checks.map(c => `- [x] ${c}`).join('\n') : ''}` : ''}`
-
     return (
       <article className="docs-content-main">
         <span className="docs-category-badge">
@@ -81,31 +63,9 @@ ${secResult ? `\n## ${secResult}. Hasil Akhir Modul\n${modul.result.checks ? mod
         <div className="docs-action-bar">
           <button
             className="docs-btn-action"
-            onClick={() => handleCopyMarkdown(modulMarkdown)}
-          >
-            {copiedMarkdown ? (
-              <>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <polyline points="20 6 9 17 4 12" />
-                </svg>
-                <span style={{ color: '#10b981' }}>Copied!</span>
-              </>
-            ) : (
-              <>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
-                  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-                </svg>
-                <span>Copy Markdown</span>
-              </>
-            )}
-          </button>
-
-          <button
-            className="docs-btn-action"
             onClick={() => onSelectDoc('introduction')}
           >
-            <span>Peta Proyek</span>
+            <span>← Peta Proyek</span>
           </button>
         </div>
 

@@ -24,8 +24,24 @@ function App() {
         setSearchOpen(prev => !prev)
       }
     }
+    const blockCodeCopy = (e) => {
+      const target = e.target
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) {
+        return
+      }
+      e.preventDefault()
+      if (e.clipboardData) {
+        e.clipboardData.setData('text/plain', '')
+      }
+    }
     window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
+    document.addEventListener('copy', blockCodeCopy)
+    document.addEventListener('cut', blockCodeCopy)
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+      document.removeEventListener('copy', blockCodeCopy)
+      document.removeEventListener('cut', blockCodeCopy)
+    }
   }, [])
 
   const toggleTheme = () => {

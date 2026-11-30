@@ -127,6 +127,8 @@ code, pre {
   font-size: 0.825em;
   padding: 2px 6px;
   border-radius: 4px;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 /* App Shell Layout */
@@ -573,7 +575,15 @@ code, pre {
   background-color: var(--table-row-hover);
 }
 
-/* Code Blocks */
+/* Code Blocks (Non-copyable so students type manually) */
+.docs-codeblock-container,
+.docs-codeblock-container * {
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+}
+
 .docs-codeblock-container {
   border: 1px solid var(--border-card);
   border-radius: 8px;
@@ -648,23 +658,17 @@ code, pre {
   border-left-color: #059669;
 }
 
-.docs-codeblock-copybtn {
-  background: #141d2b;
-  border: 1px solid #28354b;
-  color: #cbd5e1;
-  font-size: 0.7rem;
-  padding: 3px 8px;
+.docs-codeblock-readonly-badge {
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.28);
+  color: #fbbf24;
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 2px 8px;
   border-radius: 4px;
-  cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  transition: all 0.12s ease;
-}
-
-.docs-codeblock-copybtn:hover {
-  background: #1c283c;
-  color: #ffffff;
+  gap: 5px;
 }
 
 /* Documentation Callouts */
