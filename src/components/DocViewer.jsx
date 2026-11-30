@@ -362,7 +362,6 @@ export default function DocViewer({
           {nextModul ? (
             <button
               className="docs-pager-btn"
-              style={{ textAlign: 'right', alignItems: 'flex-end' }}
               onClick={() => onSelectDoc(`modul-${nextModul.id}`)}
             >
               <span className="pager-label">Selanjutnya</span>
@@ -371,7 +370,6 @@ export default function DocViewer({
           ) : (
             <button
               className="docs-pager-btn"
-              style={{ textAlign: 'right', alignItems: 'flex-end' }}
               onClick={() => onSelectDoc('introduction')}
             >
               <span className="pager-label">Selesai</span>
@@ -526,7 +524,6 @@ export default function DocViewer({
             <div></div>
             <button
               className="docs-pager-btn"
-              style={{ textAlign: 'right', alignItems: 'flex-end' }}
               onClick={() => onSelectDoc(`modul-${modulesData[0].id}`)}
             >
               <span className="pager-label">Mulai Belajar</span>
