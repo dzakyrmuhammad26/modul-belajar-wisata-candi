@@ -1580,23 +1580,26 @@ code, pre {
 /* HomeScreen & FavoriteScreen GridView */
 .fp-grid-2 {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   padding: 8px;
-  align-content: start;
+  align-items: start;
 }
 
 .fp-item-card {
+  width: 100%;
   background: #ede7f6;
   border: none;
   border-radius: 12px;
   overflow: hidden;
   padding: 0 0 8px 0;
+  margin: 0;
   text-align: left;
   cursor: pointer;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
   display: flex;
   flex-direction: column;
+  align-items: stretch;
 }
 
 .fp-item-card:hover {
@@ -1605,7 +1608,8 @@ code, pre {
 
 .fp-item-img-wrap {
   width: 100%;
-  height: 82px;
+  height: 90px;
+  flex-shrink: 0;
   overflow: hidden;
   border-radius: 12px;
 }
@@ -1618,19 +1622,28 @@ code, pre {
 }
 
 .fp-item-name {
+  width: 100%;
+  flex-shrink: 0;
   font-size: 0.72rem;
+  line-height: 1.3;
   font-weight: 700;
   color: #1d1b20;
-  padding: 6px 8px 1px 8px;
+  padding: 6px 8px 2px 8px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .fp-item-type {
-  font-size: 0.62rem;
+  width: 100%;
+  flex-shrink: 0;
+  font-size: 0.63rem;
+  line-height: 1.25;
   color: #49454f;
   padding: 0 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* SearchScreen ListView */

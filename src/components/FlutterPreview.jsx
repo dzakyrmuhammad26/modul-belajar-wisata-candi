@@ -112,21 +112,23 @@ function GridCandiView({ title, items, onSelectCandi }) {
   return (
     <div className="fp-screen-col">
       <div className="fp-appbar">{title}</div>
-      <div className="fp-screen-scroll fp-grid-2">
-        {items.map((candi) => (
-          <button
-            key={candi.name}
-            type="button"
-            className="fp-item-card"
-            onClick={() => onSelectCandi(candi)}
-          >
-            <div className="fp-item-img-wrap">
-              <img src={candi.imageAsset} alt={candi.name} className="fp-item-img" />
-            </div>
-            <div className="fp-item-name">{candi.name}</div>
-            <div className="fp-item-type">{candi.type}</div>
-          </button>
-        ))}
+      <div className="fp-screen-scroll">
+        <div className="fp-grid-2">
+          {items.map((candi) => (
+            <button
+              key={candi.name}
+              type="button"
+              className="fp-item-card"
+              onClick={() => onSelectCandi(candi)}
+            >
+              <div className="fp-item-img-wrap">
+                <img src={candi.imageAsset} alt={candi.name} className="fp-item-img" />
+              </div>
+              <div className="fp-item-name">{candi.name}</div>
+              <div className="fp-item-type">{candi.type}</div>
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   )

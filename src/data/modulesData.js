@@ -138,6 +138,7 @@ flutter:
         'Folder `images/` dan `lib/{data,models,screens,widgets}` sudah terbentuk.',
         'Izin `INTERNET` sudah tertulis di `AndroidManifest.xml`.',
       ],
+      showPreview: false,
       screenPreview: `wisata_candi/
 ├── images/        (foto candi)
 ├── lib/

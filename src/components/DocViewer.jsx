@@ -353,7 +353,7 @@ ${secResult ? `\n## ${secResult}. Hasil Akhir Modul\n${modul.result.checks ? mod
                 </p>
               )}
 
-              <div className="ws-result-grid ws-result-with-phone">
+              <div className={modul.result.showPreview === false ? 'ws-result-grid' : 'ws-result-grid ws-result-with-phone'}>
                 {modul.result.checks && modul.result.checks.length > 0 && (
                   <div className="ws-result-subbox">
                     <div className="ws-result-subtitle">Cek di Emulator / Perangkat</div>
@@ -368,9 +368,27 @@ ${secResult ? `\n## ${secResult}. Hasil Akhir Modul\n${modul.result.checks ? mod
                   </div>
                 )}
 
-                <div className="ws-result-phone-col">
-                  <FlutterPreview key={modul.id} moduleId={modul.id} />
-                </div>
+                {modul.result.showPreview === false ? (
+                  modul.result.screenPreview && (
+                    <div className="ws-result-subbox">
+                      <div className="ws-result-subtitle">Struktur Proyek Terbentuk</div>
+                      <pre style={{
+                        margin: 0,
+                        fontSize: '0.74rem',
+                        lineHeight: 1.5,
+                        color: 'var(--text-secondary)',
+                        overflowX: 'auto',
+                        whiteSpace: 'pre'
+                      }}>
+                        {modul.result.screenPreview}
+                      </pre>
+                    </div>
+                  )
+                ) : (
+                  <div className="ws-result-phone-col">
+                    <FlutterPreview key={modul.id} moduleId={modul.id} />
+                  </div>
+                )}
               </div>
             </div>
           </section>
