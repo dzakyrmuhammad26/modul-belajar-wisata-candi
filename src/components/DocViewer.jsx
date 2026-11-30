@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import FormattedText from './FormattedText'
 import CodeBlock from './CodeBlock'
+import FlutterPreview from './FlutterPreview'
 import { modulesData } from '../data/modulesData'
 
 function ActionBadge({ action }) {
@@ -352,7 +353,7 @@ ${secResult ? `\n## ${secResult}. Hasil Akhir Modul\n${modul.result.checks ? mod
                 </p>
               )}
 
-              <div className="ws-result-grid">
+              <div className="ws-result-grid ws-result-with-phone">
                 {modul.result.checks && modul.result.checks.length > 0 && (
                   <div className="ws-result-subbox">
                     <div className="ws-result-subtitle">Cek di Emulator / Perangkat</div>
@@ -367,21 +368,9 @@ ${secResult ? `\n## ${secResult}. Hasil Akhir Modul\n${modul.result.checks ? mod
                   </div>
                 )}
 
-                {modul.result.screenPreview && (
-                  <div className="ws-result-subbox">
-                    <div className="ws-result-subtitle">Susunan Tampilan</div>
-                    <pre style={{
-                      margin: 0,
-                      fontSize: '0.74rem',
-                      lineHeight: 1.45,
-                      color: 'var(--text-secondary)',
-                      overflowX: 'auto',
-                      whiteSpace: 'pre'
-                    }}>
-                      {modul.result.screenPreview}
-                    </pre>
-                  </div>
-                )}
+                <div className="ws-result-phone-col">
+                  <FlutterPreview key={modul.id} moduleId={modul.id} />
+                </div>
               </div>
             </div>
           </section>
