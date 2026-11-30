@@ -21,7 +21,6 @@ export default function DocViewer({
   onSelectDoc
 }) {
   const [copiedMarkdown, setCopiedMarkdown] = useState(false)
-  const [openDropdown, setOpenDropdown] = useState(false)
   const [expandedFiles, setExpandedFiles] = useState({})
 
   const handleCopyMarkdown = (contentToCopy) => {
@@ -104,24 +103,10 @@ ${secResult ? `\n## ${secResult}. Hasil Akhir Modul\n${modul.result.checks ? mod
 
           <button
             className="docs-btn-action"
-            onClick={() => setOpenDropdown(!openDropdown)}
+            onClick={() => onSelectDoc('introduction')}
           >
-            <span>Menu</span>
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="m6 9 6 6 6-6" />
-            </svg>
+            <span>Peta Proyek</span>
           </button>
-
-          {openDropdown && (
-            <div className="docs-dropdown-menu" onClick={() => setOpenDropdown(false)}>
-              <button className="docs-dropdown-item" onClick={() => onSelectDoc('introduction')}>
-                <span>Peta Proyek (Introduction)</span>
-              </button>
-              <button className="docs-dropdown-item" onClick={() => onSelectDoc('deploy')}>
-                <span>Panduan Deploy Vercel</span>
-              </button>
-            </div>
-          )}
         </div>
 
         {/* 1. Fokus & File yang Dikerjakan */}
@@ -427,10 +412,10 @@ ${secResult ? `\n## ${secResult}. Hasil Akhir Modul\n${modul.result.checks ? mod
             <button
               className="docs-pager-btn"
               style={{ textAlign: 'right', alignItems: 'flex-end' }}
-              onClick={() => onSelectDoc('deploy')}
+              onClick={() => onSelectDoc('introduction')}
             >
-              <span className="pager-label">Selanjutnya</span>
-              <span className="pager-title">Panduan Deploy Vercel →</span>
+              <span className="pager-label">Selesai</span>
+              <span className="pager-title">Kembali ke Peta Proyek →</span>
             </button>
           )}
         </div>
@@ -454,9 +439,6 @@ ${secResult ? `\n## ${secResult}. Hasil Akhir Modul\n${modul.result.checks ? mod
               <span style={{ color: '#10b981', fontWeight: 600 }}>▶ Mulai Modul 1</span>
             </button>
           )}
-          <button className="docs-btn-action" onClick={() => onSelectDoc('deploy')}>
-            <span>Panduan Deploy Vercel</span>
-          </button>
         </div>
 
         <section id="gambaran-besar">
@@ -592,65 +574,6 @@ ${secResult ? `\n## ${secResult}. Hasil Akhir Modul\n${modul.result.checks ? mod
             </button>
           </div>
         )}
-      </article>
-    )
-  }
-
-  // 3. VIEW: DEPLOY VERCEL
-  if (activeDocId === 'deploy') {
-    return (
-      <article className="docs-content-main">
-        <span className="docs-category-badge">Production Deployment</span>
-        <h1 className="docs-article-title">Panduan Deploy Website Modul ke Vercel</h1>
-        <p className="docs-article-lead">
-          Cara mempublikasikan website modul praktikum Wisata Candi ini ke Vercel agar bisa diakses mahasiswa.
-        </p>
-
-        <section id="vercel-json">
-          <h2 className="docs-h2">1. Konfigurasi vercel.json</h2>
-          <p className="docs-paragraph">
-            File <code className="doc-inline-code">vercel.json</code> sudah tersedia di root proyek:
-          </p>
-          <CodeBlock
-            language="json"
-            title="vercel.json"
-            code={`{
-  "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/"
-    }
-  ]
-}`}
-          />
-        </section>
-
-        <section id="metode-github">
-          <h2 className="docs-h2">2. Deploy via GitHub</h2>
-          <ol style={{ paddingLeft: '20px', color: 'var(--text-secondary)', fontSize: '0.92rem', lineHeight: '1.8' }}>
-            <li>Push proyek website ini ke repositori GitHub.</li>
-            <li>Buka vercel.com, pilih <strong>Add New... → Project</strong>, lalu pilih repositori.</li>
-            <li>Pastikan Framework Preset terdeteksi sebagai <strong>Vite</strong>, lalu klik <strong>Deploy</strong>.</li>
-          </ol>
-        </section>
-
-        <section id="metode-cli">
-          <h2 className="docs-h2">3. Deploy via Vercel CLI</h2>
-          <CodeBlock
-            language="bash"
-            title="Terminal"
-            code={`npm run build
-npx vercel`}
-          />
-        </section>
-
-        <div className="docs-pager">
-          <button className="docs-pager-btn" onClick={() => onSelectDoc('introduction')}>
-            <span className="pager-label">Kembali</span>
-            <span className="pager-title">← Peta Proyek</span>
-          </button>
-          <div></div>
-        </div>
       </article>
     )
   }

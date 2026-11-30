@@ -85,14 +85,6 @@ function App() {
       ]
     }
 
-    if (activeDocId === 'deploy') {
-      return [
-        { id: 'vercel-json', number: '1', title: 'Konfigurasi vercel.json' },
-        { id: 'metode-github', number: '2', title: 'Metode A: Deploy via GitHub' },
-        { id: 'metode-cli', number: '3', title: 'Metode B: Deploy via Vercel CLI' }
-      ]
-    }
-
     return []
   }
 
@@ -101,20 +93,14 @@ function App() {
       id: 'introduction',
       category: 'Pengenalan',
       title: 'Pengenalan Modul Wisata Candi (Flutter)',
-      description: 'Capaian pembelajaran dan daftar modul Pemrograman Aplikasi Bergerak'
+      description: 'Peta proyek dan daftar modul Pemrograman Aplikasi Bergerak'
     },
     ...modulesData.map(m => ({
       id: `modul-${m.id}`,
       category: m.category || 'Wisata Candi',
       title: `Modul ${m.id}: ${m.title}`,
       description: m.subtitle || m.file || m.description?.slice(0, 80) || ''
-    })),
-    {
-      id: 'deploy',
-      category: 'Deployment',
-      title: 'Panduan Deploy Website Modul ke Vercel',
-      description: 'Konfigurasi vercel.json dan langkah deploy via GitHub atau Vercel CLI'
-    }
+    }))
   ]
 
   return (

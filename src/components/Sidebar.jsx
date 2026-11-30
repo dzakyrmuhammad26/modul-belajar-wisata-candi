@@ -111,21 +111,6 @@ export default function Sidebar({
           </div>
         )}
 
-        {/* 3. PANDUAN & DEPLOY */}
-        <div className="docs-sidebar-section-title">PANDUAN &amp; TOOLS</div>
-        <button
-          className={`docs-sidebar-link ${activeDocId === 'deploy' ? 'active' : ''}`}
-          onClick={() => { onSelectDoc('deploy'); onClose(); }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
-              <polyline points="12 12 12 16" />
-              <polyline points="9 13 12 10 15 13" />
-            </svg>
-            <span>Deploy Modul ke Vercel</span>
-          </div>
-        </button>
       </aside>
     </>
   )
