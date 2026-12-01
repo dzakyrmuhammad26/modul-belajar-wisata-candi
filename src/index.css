@@ -500,12 +500,19 @@ code, pre {
 .docs-paragraph {
   font-size: 0.925rem;
   line-height: 1.7;
-  color: #cbd5e1;
+  color: var(--text-secondary);
   margin-bottom: 14px;
 }
 
-[data-theme="light"] .docs-paragraph {
-  color: #334155;
+.docs-list {
+  margin: 0 0 14px 20px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--text-secondary);
+  font-size: 0.915rem;
+  line-height: 1.65;
 }
 
 /* Module Grid Cards */
@@ -534,7 +541,7 @@ code, pre {
 .docs-table-container {
   border: 1px solid var(--table-border);
   border-radius: 8px;
-  overflow: hidden;
+  overflow-x: auto;
   background-color: var(--surface-table);
   margin: 18px 0;
 }

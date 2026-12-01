@@ -1,41 +1,120 @@
 import React from 'react'
 
+/**
+ * Render inline formatting: `code`, **bold** (including `code` inside bold), and *italic*.
+ */
+function renderInlineTokens(str, keyPrefix = 't') {
+  if (!str) return null
+  const tokens = str.split(/(\*\*[^*]+?\*\*|`[^`]+`|\*[^*\n]+?\*)/g)
+
+  return tokens.map((token, idx) => {
+    const key = `${keyPrefix}-${idx}`
+    if (token.startsWith('**') && token.endsWith('**') && token.length > 4) {
+      return <strong key={key}>{renderInlineTokens(token.slice(2, -2), key)}</strong>
+    }
+    if (token.startsWith('`') && token.endsWith('`') && token.length > 2) {
+      return (
+        <code key={key} className="doc-inline-code">
+          {token.slice(1, -1)}
+        </code>
+      )
+    }
+    if (token.startsWith('*') && token.endsWith('*') && token.length > 2) {
+      return <em key={key}>{renderInlineTokens(token.slice(1, -1), key)}</em>
+    }
+    return token
+  })
+}
+
 export default function FormattedText({ text = '' }) {
   if (!text) return null
+  return <span>{renderInlineTokens(String(text))}</span>
+}
 
-  const parts = text.split(/(`[^`]+`)/g)
+/**
+ * Render multi-line prose cleanly into <p>, <ul>, and <ol> elements.
+ */
+export function RichText({ text = '', className = 'docs-paragraph' }) {
+  if (!text) return null
 
-  const renderInlineStyles = (str, keyPrefix) => {
-    const boldParts = str.split(/(\*\*[^*]+\*\*)/g)
-    return boldParts.map((bPart, bIdx) => {
-      if (bPart.startsWith('**') && bPart.endsWith('**')) {
-        return <strong key={`${keyPrefix}-b-${bIdx}`}>{bPart.slice(2, -2)}</strong>
-      }
-      if (bPart.includes('*')) {
-        const italicParts = bPart.split(/(\*[^*]+\*)/g)
-        return italicParts.map((iPart, iIdx) => {
-          if (iPart.startsWith('*') && iPart.endsWith('*')) {
-            return <em key={`${keyPrefix}-i-${bIdx}-${iIdx}`}>{iPart.slice(1, -1)}</em>
-          }
-          return iPart
-        })
-      }
-      return bPart
-    })
+  const lines = String(text).split('\n')
+  const blocks = []
+  let listType = null
+  let listItems = []
+  let paraLines = []
+
+  const flushPara = () => {
+    if (paraLines.length > 0) {
+      blocks.push({ type: 'p', content: paraLines.join(' ') })
+      paraLines = []
+    }
   }
 
+  const flushList = () => {
+    if (listItems.length > 0) {
+      blocks.push({ type: listType, items: listItems })
+      listType = null
+      listItems = []
+    }
+  }
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim()
+    if (!line) {
+      flushPara()
+      flushList()
+      continue
+    }
+
+    const ulMatch = line.match(/^[-•]\s+(.+)$/)
+    const olMatch = line.match(/^\d+\.\s+(.+)$/)
+
+    if (ulMatch) {
+      flushPara()
+      if (listType && listType !== 'ul') flushList()
+      listType = 'ul'
+      listItems.push(ulMatch[1])
+    } else if (olMatch) {
+      flushPara()
+      if (listType && listType !== 'ol') flushList()
+      listType = 'ol'
+      listItems.push(olMatch[1])
+    } else {
+      flushList()
+      paraLines.push(line)
+    }
+  }
+
+  flushPara()
+  flushList()
+
   return (
-    <span>
-      {parts.map((part, index) => {
-        if (part.startsWith('`') && part.endsWith('`')) {
+    <>
+      {blocks.map((blk, idx) => {
+        if (blk.type === 'ul') {
           return (
-            <code key={index} className="doc-inline-code">
-              {part.slice(1, -1)}
-            </code>
+            <ul key={idx} className="docs-list">
+              {blk.items.map((item, i) => (
+                <li key={i}>{renderInlineTokens(item, `ul-${idx}-${i}`)}</li>
+              ))}
+            </ul>
           )
         }
-        return <React.Fragment key={index}>{renderInlineStyles(part, index)}</React.Fragment>
+        if (blk.type === 'ol') {
+          return (
+            <ol key={idx} className="docs-list">
+              {blk.items.map((item, i) => (
+                <li key={i}>{renderInlineTokens(item, `ol-${idx}-${i}`)}</li>
+              ))}
+            </ol>
+          )
+        }
+        return (
+          <p key={idx} className={className}>
+            {renderInlineTokens(blk.content, `p-${idx}`)}
+          </p>
+        )
       })}
-    </span>
+    </>
   )
 }

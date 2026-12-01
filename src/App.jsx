@@ -5,6 +5,7 @@ import DocViewer from './components/DocViewer'
 import TableOfContents from './components/TableOfContents'
 import SearchModal from './components/SearchModal'
 import { modulesData } from './data/modulesData'
+import { courseMaterialsData } from './data/courseMaterialsData'
 
 function App() {
   const [activeDocId, setActiveDocId] = useState('introduction')
@@ -93,11 +94,33 @@ function App() {
       return items
     }
 
+    if (activeDocId.startsWith('materi-')) {
+      const matNumber = parseInt(activeDocId.replace('materi-', ''), 10)
+      const materi = courseMaterialsData.find(m => m.id === matNumber)
+      if (!materi) return []
+
+      const items = [
+        { id: 'ringkasan-materi', number: '•', title: 'Ringkasan Materi' }
+      ]
+      if (materi.sections && materi.sections.length > 0) {
+        materi.sections.forEach((sec, idx) => {
+          const match = sec.title && sec.title.match(/^(\d+)\.\s*(.+)$/)
+          items.push({
+            id: sec.id || `bagian-${idx}`,
+            number: match ? match[1] : String(idx + 1),
+            title: match ? match[2] : (sec.title || `Bagian ${idx + 1}`)
+          })
+        })
+      }
+      return items
+    }
+
     if (activeDocId === 'introduction') {
       return [
-        { id: 'gambaran-besar', number: '1', title: 'Gambaran Besar & Alur Layar' },
-        { id: 'peta-file', number: '2', title: 'Peta Lengkap File Proyek' },
-        { id: 'alur-praktikum', number: '3', title: `Urutan Pengerjaan (${modulesData.length} Modul)` }
+        { id: 'materi-kuliah', number: '1', title: `Materi Kuliah (${courseMaterialsData.length} Topik)` },
+        { id: 'gambaran-besar', number: '2', title: 'Gambaran Besar & Alur Layar' },
+        { id: 'peta-file', number: '3', title: 'Peta File Wisata Candi' },
+        { id: 'alur-praktikum', number: '4', title: `Praktikum (${modulesData.length} Modul)` }
       ]
     }
 
@@ -108,9 +131,15 @@ function App() {
     {
       id: 'introduction',
       category: 'Pengenalan',
-      title: 'Pengenalan Modul Wisata Candi (Flutter)',
-      description: 'Peta proyek dan daftar modul Pemrograman Aplikasi Bergerak'
+      title: 'Peta Materi Kuliah & Proyek Wisata Candi (Flutter)',
+      description: 'Daftar 10 topik Materi Kuliah dan 10 modul Praktikum Proyek Wisata Candi'
     },
+    ...courseMaterialsData.map(mat => ({
+      id: `materi-${mat.id}`,
+      category: mat.category || 'Materi Kuliah',
+      title: `Materi ${mat.id}: ${mat.title}`,
+      description: mat.subtitle || mat.description?.slice(0, 80) || ''
+    })),
     ...modulesData.map(m => ({
       id: `modul-${m.id}`,
       category: m.category || 'Wisata Candi',
@@ -137,6 +166,7 @@ function App() {
           }}
           isOpen={sidebarOpen}
           onClose={() => setSidebarOpen(false)}
+          materials={courseMaterialsData}
           modules={modulesData}
         />
 

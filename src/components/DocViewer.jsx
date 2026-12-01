@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import FormattedText from './FormattedText'
+import FormattedText, { RichText } from './FormattedText'
 import CodeBlock from './CodeBlock'
 import FlutterPreview from './FlutterPreview'
 import { modulesData } from '../data/modulesData'
+import { courseMaterialsData } from '../data/courseMaterialsData'
 
 function ActionBadge({ action }) {
   if (!action) return null
@@ -381,26 +382,196 @@ export default function DocViewer({
     )
   }
 
-  // 2. VIEW: INTRODUCTION (BIG PICTURE PROYEK WISATA CANDI)
+  // 1B. VIEW: MATERI KULIAH 1..N (TEORI & LATIHAN UMUM)
+  if (activeDocId.startsWith('materi-')) {
+    const matNumber = parseInt(activeDocId.replace('materi-', ''), 10)
+    const materi = courseMaterialsData.find(m => m.id === matNumber) || courseMaterialsData[0]
+    const currentIndex = courseMaterialsData.findIndex(m => m.id === materi.id)
+    const prevMateri = currentIndex > 0 ? courseMaterialsData[currentIndex - 1] : null
+    const nextMateri = currentIndex >= 0 && currentIndex < courseMaterialsData.length - 1 ? courseMaterialsData[currentIndex + 1] : null
+
+    return (
+      <article className="docs-content-main">
+        <span className="docs-category-badge">
+          {materi.category} • {materi.id} dari {courseMaterialsData.length}
+        </span>
+        <h1 className="docs-article-title">{materi.title}</h1>
+        {materi.subtitle && <p className="docs-article-lead">{materi.subtitle}</p>}
+
+        <div className="docs-action-bar" style={{ flexWrap: 'wrap' }}>
+          <button
+            className="docs-btn-action"
+            onClick={() => onSelectDoc('introduction')}
+          >
+            <span>← Peta Materi &amp; Proyek</span>
+          </button>
+          {materi.relatedPraktikum && materi.relatedPraktikum.map((rp) => (
+            <button
+              key={rp.id}
+              className="docs-btn-action"
+              onClick={() => onSelectDoc(`modul-${rp.id}`)}
+            >
+              <span style={{ color: '#10b981', fontWeight: 600 }}>Praktikum Terkait: {rp.label} →</span>
+            </button>
+          ))}
+        </div>
+
+        <section id="ringkasan-materi">
+          <RichText text={materi.description} />
+          {materi.calloutNote && (
+            <div className="docs-callout docs-callout-info">
+              <div className="docs-callout-title">
+                <span>Catatan Kaitan Praktikum</span>
+              </div>
+              <div><FormattedText text={materi.calloutNote} /></div>
+            </div>
+          )}
+        </section>
+
+        {materi.sections && materi.sections.map((sec, sIdx) => (
+          <section key={sec.id || sIdx} id={sec.id || `bagian-${sIdx}`}>
+            <h2 className="docs-h2">{sec.title}</h2>
+            {sec.text && <RichText text={sec.text} />}
+            {sec.headers && sec.rows && (
+              <div className="docs-table-container">
+                <table className="docs-table">
+                  <thead>
+                    <tr>
+                      {sec.headers.map((h, hIdx) => (
+                        <th key={hIdx}>{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {sec.rows.map((row, rIdx) => (
+                      <tr key={rIdx}>
+                        {row.map((cell, cIdx) => (
+                          <td key={cIdx}>
+                            <FormattedText text={String(cell)} />
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            {sec.code && (
+              <CodeBlock
+                code={sec.code}
+                language={sec.language || 'dart'}
+                title={sec.codeTitle || 'Contoh Kode'}
+                highlightLines={sec.highlightLines}
+              />
+            )}
+          </section>
+        ))}
+
+        <div className="docs-pager">
+          {prevMateri ? (
+            <button
+              className="docs-pager-btn"
+              onClick={() => onSelectDoc(`materi-${prevMateri.id}`)}
+            >
+              <span className="pager-label">Materi Sebelumnya</span>
+              <span className="pager-title">← Materi {prevMateri.id}: {prevMateri.title}</span>
+            </button>
+          ) : (
+            <button
+              className="docs-pager-btn"
+              onClick={() => onSelectDoc('introduction')}
+            >
+              <span className="pager-label">Sebelumnya</span>
+              <span className="pager-title">← Peta Materi &amp; Proyek</span>
+            </button>
+          )}
+
+          {nextMateri ? (
+            <button
+              className="docs-pager-btn"
+              onClick={() => onSelectDoc(`materi-${nextMateri.id}`)}
+            >
+              <span className="pager-label">Materi Selanjutnya</span>
+              <span className="pager-title">Materi {nextMateri.id}: {nextMateri.title} →</span>
+            </button>
+          ) : (
+            <button
+              className="docs-pager-btn"
+              onClick={() => onSelectDoc('modul-1')}
+            >
+              <span className="pager-label">Lanjut Praktikum</span>
+              <span className="pager-title">Modul 1: Setup Proyek Wisata Candi →</span>
+            </button>
+          )}
+        </div>
+      </article>
+    )
+  }
+
+  // 2. VIEW: INTRODUCTION (BIG PICTURE MATERI & PROYEK WISATA CANDI)
   if (activeDocId === 'introduction') {
     return (
       <article className="docs-content-main">
-        <span className="docs-category-badge">Peta Proyek • Pemrograman Aplikasi Bergerak</span>
-        <h1 className="docs-article-title">Proyek Flutter: Wisata Candi</h1>
+        <span className="docs-category-badge">Pemrograman Aplikasi Bergerak • Flutter</span>
+        <h1 className="docs-article-title">Modul Belajar Flutter &amp; Proyek Wisata Candi</h1>
         <p className="docs-article-lead">
-          Panduan langkah demi langkah membangun aplikasi katalog <strong>Wisata Candi</strong> menggunakan Flutter, dari pembuatan proyek hingga otentikasi lokal terenkripsi dan animasi Hero.
+          Portal pembelajaran tersusun menjadi dua jalur yang saling terhubung: <strong>Materi Kuliah</strong> (konsep dan latihan umum sesuai slide &amp; PDF perkuliahan) serta <strong>Praktikum Proyek Wisata Candi</strong> (panduan step-by-step Modul 1–10).
         </p>
 
-        <div className="docs-action-bar">
+        <div className="docs-action-bar" style={{ flexWrap: 'wrap' }}>
+          {courseMaterialsData.length > 0 && (
+            <button className="docs-btn-action" onClick={() => onSelectDoc(`materi-${courseMaterialsData[0].id}`)}>
+              <span style={{ color: '#38bdf8', fontWeight: 600 }}>▶ Mulai Materi Kuliah 1</span>
+            </button>
+          )}
           {modulesData.length > 0 && (
             <button className="docs-btn-action" onClick={() => onSelectDoc(`modul-${modulesData[0].id}`)}>
-              <span style={{ color: '#10b981', fontWeight: 600 }}>▶ Mulai Modul 1</span>
+              <span style={{ color: '#10b981', fontWeight: 600 }}>▶ Mulai Praktikum Wisata Candi (Modul 1)</span>
             </button>
           )}
         </div>
 
+        <section id="materi-kuliah">
+          <h2 className="docs-h2">1. Daftar Materi Kuliah ({courseMaterialsData.length} Topik)</h2>
+          <p className="docs-paragraph">
+            Pelajari teori, widget, contoh aplikasi latihan umum dari slide/PDF (seperti <code className="doc-inline-code">cek_koneksi</code>, <code className="doc-inline-code">Widget Demo</code>, <code className="doc-inline-code">interaction</code>, <code className="doc-inline-code">CryptoText</code>, <code className="doc-inline-code">authentication</code>, dan <code className="doc-inline-code">simple_animation</code>), serta <code className="doc-inline-code">Provider</code>:
+          </p>
+          <div className="docs-table-container">
+            <table className="docs-table">
+              <thead>
+                <tr>
+                  <th>Topik</th>
+                  <th>Pokok Bahasan</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                {courseMaterialsData.map((mat) => (
+                  <tr key={mat.id}>
+                    <td style={{ whiteSpace: 'nowrap', fontWeight: 600 }}>{mat.badge}</td>
+                    <td>
+                      <div style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{mat.title}</div>
+                      <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '2px' }}>{mat.subtitle}</div>
+                    </td>
+                    <td style={{ whiteSpace: 'nowrap' }}>
+                      <button
+                        type="button"
+                        className="docs-btn-action"
+                        style={{ padding: '4px 10px', fontSize: '0.78rem' }}
+                        onClick={() => onSelectDoc(`materi-${mat.id}`)}
+                      >
+                        Buka →
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
         <section id="gambaran-besar">
-          <h2 className="docs-h2">1. Gambaran Besar Aplikasi &amp; Alur Layar</h2>
+          <h2 className="docs-h2">2. Gambaran Besar Aplikasi &amp; Alur Layar (Wisata Candi)</h2>
           <p className="docs-paragraph">
             Supaya tidak bingung saat mengedit banyak file, pahami dulu bagaimana 7 layar di aplikasi <strong>Wisata Candi</strong> saling terhubung:
           </p>
@@ -457,12 +628,12 @@ export default function DocViewer({
         </section>
 
         <section id="peta-file">
-          <h2 className="docs-h2">2. Peta Lengkap File Proyek</h2>
+          <h2 className="docs-h2">3. Peta Lengkap File Proyek (Wisata Candi)</h2>
           <p className="docs-paragraph">
             Setiap file yang akan dibuat dan di-update hingga Modul {modulesData.length}:
           </p>
           <CodeBlock
-            language="plaintext"
+            language="tree"
             title="Struktur Akhir Proyek wisata_candi"
             code={`wisata_candi/
 ├── images/                          ← Foto candi (Modul 1-2)
@@ -490,7 +661,7 @@ export default function DocViewer({
         </section>
 
         <section id="alur-praktikum">
-          <h2 className="docs-h2">3. Urutan Pengerjaan ({modulesData.length} Modul)</h2>
+          <h2 className="docs-h2">4. Urutan Pengerjaan Praktikum ({modulesData.length} Modul)</h2>
           <div className="docs-module-grid">
             {modulesData.map((m) => (
               <div

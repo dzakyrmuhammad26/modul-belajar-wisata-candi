@@ -7,6 +7,13 @@ import 'prismjs/components/prism-markup'
 import 'prismjs/components/prism-bash'
 import 'prismjs/components/prism-json'
 
+Prism.languages.tree = {
+  comment: /(?:←|#).*/,
+  punctuation: /[├└│─]+/,
+  property: /[a-zA-Z0-9_.-]+\//,
+  string: /\.[a-zA-Z0-9_.-]+|[a-zA-Z0-9_-]+\.(?:dart|yaml|yml|xml|json|png|jpg|jpeg|md)/
+}
+
 function escapeHtml(str) {
   return (str || '')
     .replace(/&/g, '&amp;')
@@ -68,6 +75,7 @@ export default function CodeBlock({
 
     if (cleanTitle.endsWith('.dart')) return 'dart'
     if (cleanTitle.endsWith('.yaml') || cleanTitle.endsWith('.yml')) return 'yaml'
+    if (cleanTitle.endsWith('.kts') || cleanTitle.endsWith('.gradle')) return 'clike'
     if (cleanTitle.endsWith('.xml') || cleanTitle.endsWith('.plist') || cleanTitle.endsWith('.html')) return 'markup'
     if (cleanTitle.endsWith('.json')) return 'json'
 
@@ -76,16 +84,23 @@ export default function CodeBlock({
     if (l === 'sh' || l === 'terminal' || l === 'shell' || l === 'bash') return 'bash'
     if (l === 'html' || l === 'htm' || l === 'markup' || l === 'xml') return 'markup'
     if (l === 'json') return 'json'
-    if (l === 'plaintext' || l === 'txt' || l === 'tree') return 'plaintext'
+    if (l === 'tree' || l === 'plaintext' || l === 'txt') {
+      if (/[├└│]/.test(code) || cleanTitle.includes('struktur') || cleanTitle.includes('tree')) {
+        return 'tree'
+      }
+      return 'plaintext'
+    }
     return l || 'dart'
-  }, [language, title])
+  }, [language, title, code])
 
   const displayBadge = useMemo(() => {
     if (langKey === 'dart') return 'DART'
     if (langKey === 'yaml') return 'YAML'
+    if (langKey === 'clike') return 'GRADLE'
     if (langKey === 'markup') return 'XML'
     if (langKey === 'bash') return 'BASH'
     if (langKey === 'json') return 'JSON'
+    if (langKey === 'tree') return 'TREE'
     if (langKey === 'plaintext') return 'TEXT'
     return langKey.toUpperCase()
   }, [langKey])
